@@ -135,7 +135,7 @@ COUNTRY_FIELDS = {
 # ---------------------------------------------------------------- Page
 st.title("NTI Final Project")
 
-tab_cancer, tab_spam, tab_country = st.tabs(["Breast Cancer", "Spam Detection"])
+tab_cancer, tab_spam = st.tabs(["Breast Cancer", "Spam Detection"])
 with tab_cancer:
     breast_cancer_tab()
 with tab_spam:
