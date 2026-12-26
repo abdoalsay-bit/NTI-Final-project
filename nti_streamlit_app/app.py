@@ -37,22 +37,35 @@ def breast_cancer_tab():
     for key, value in example(data).items():
         st.session_state.setdefault(key, value)
 
-    st.write("Enter the tumor measurements, or load a typical case, then select Predict.")
+    st.write(
+        "Enter the tumor measurements, or load a typical case, then select Predict."
+    )
     left, right, _ = st.columns([1, 1, 3])
-    left.button("Load benign example", on_click=fill,
-                args=(example(data[data["diagnosis"] == "B"]),))
-    right.button("Load malignant example", on_click=fill,
-                 args=(example(data[data["diagnosis"] == "M"]),))
+    left.button(
+        "Load benign example",
+        on_click=fill,
+        args=(example(data[data["diagnosis"] == "B"]),),
+    )
+    right.button(
+        "Load malignant example",
+        on_click=fill,
+        args=(example(data[data["diagnosis"] == "M"]),),
+    )
 
     with st.form("bc_form"):
-        groups = [("Mean values", "_mean"), ("Standard error", "_se"), ("Worst values", "_worst")]
+        groups = [
+            ("Mean values", "_mean"),
+            ("Standard error", "_se"),
+            ("Worst values", "_worst"),
+        ]
         for column, (title, suffix) in zip(st.columns(3), groups):
             column.subheader(title)
             for f in features:
                 if f.endswith(suffix):
                     label = f.removesuffix(suffix).replace("_", " ").capitalize()
-                    column.number_input(label, min_value=0.0, step=0.001,
-                                        format="%.5f", key=f"bc_{f}")
+                    column.number_input(
+                        label, min_value=0.0, step=0.001, format="%.5f", key=f"bc_{f}"
+                    )
         submitted = st.form_submit_button("Predict", type="primary")
 
     if submitted:
@@ -74,10 +87,20 @@ def spam_tab():
 
     st.write("Type an English SMS message, then select Predict.")
     left, right, _ = st.columns([1, 1, 3])
-    left.button("Load spam example", on_click=fill, args=(
-        {"sms": "Congratulations! You have won a free $1000 prize. Call now to claim."},))
-    right.button("Load normal example", on_click=fill, args=(
-        {"sms": "Are we still meeting for lunch tomorrow?"},))
+    left.button(
+        "Load spam example",
+        on_click=fill,
+        args=(
+            {
+                "sms": "Congratulations! You have won a free $1000 prize. Call now to claim."
+            },
+        ),
+    )
+    right.button(
+        "Load normal example",
+        on_click=fill,
+        args=({"sms": "Are we still meeting for lunch tomorrow?"},),
+    )
 
     with st.form("spam_form"):
         message = st.text_area("Message", key="sms", height=150)
@@ -109,50 +132,12 @@ COUNTRY_FIELDS = {
 }
 
 
-def country_tab():
-    saved = load_model("country_cluster_model.pkl")
-    pipeline, names, features = saved["pipeline"], saved["names"], saved["features"]
-    data = load_data("Country-data.csv")
-
-    def values_of(country):
-        row = data.loc[data["country"] == country].iloc[0]
-        return {f"co_{f}": float(row[f]) for f in features}
-
-    for key, value in values_of("Egypt").items():
-        st.session_state.setdefault(key, value)
-
-    def on_country_change():
-        fill(values_of(st.session_state["country"]))
-
-    st.write("Pick a country or edit its indicators, then select Predict.")
-    countries = data["country"].tolist()
-    st.selectbox("Start from a country", countries, index=countries.index("Egypt"),
-                 key="country", on_change=on_country_change)
-
-    with st.form("country_form"):
-        columns = st.columns(3)
-        for i, f in enumerate(features):
-            columns[i % 3].number_input(COUNTRY_FIELDS[f], step=0.1, format="%.2f", key=f"co_{f}")
-        submitted = st.form_submit_button("Predict", type="primary")
-
-    if submitted:
-        row = pd.DataFrame([{f: st.session_state[f"co_{f}"] for f in features}])
-        group = names[int(pipeline.predict(row)[0])]
-        show = {"Developed": st.success, "Developing": st.info, "Needs aid": st.error}[group]
-        show(f"Result: {group}")
-
-        groups = [names[int(label)] for label in pipeline.predict(data[features])]
-        averages = data[features].groupby(groups).mean().T
-        averages.insert(0, "Your input", row.iloc[0])
-        st.write("Your input compared with the average of each group:")
-        st.dataframe(averages.rename(index=COUNTRY_FIELDS).round(2))
-
-
 # ---------------------------------------------------------------- Page
 st.title("NTI Final Project")
 
 tab_cancer, tab_spam, tab_country = st.tabs(
-    ["Breast Cancer", "Spam Detection", "Country Clustering"])
+    ["Breast Cancer", "Spam Detection", "Country Clustering"]
+)
 with tab_cancer:
     breast_cancer_tab()
 with tab_spam:
