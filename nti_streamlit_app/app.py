@@ -140,5 +140,3 @@ with tab_cancer:
     breast_cancer_tab()
 with tab_spam:
     spam_tab()
-with tab_country:
-    country_tab()
